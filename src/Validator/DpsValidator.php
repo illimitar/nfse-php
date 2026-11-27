@@ -7,6 +7,7 @@ use Nfse\Dto\Nfse\InfDpsData;
 use Nfse\Enums\CodigoIndicadorOperacao;
 use Nfse\Enums\EmitenteDPS;
 use Nfse\Enums\IndicadorDestinatario;
+use Nfse\Enums\TipoAmbiente;
 use Nfse\Enums\TipoCobrancaCondominio;
 use Nfse\Enums\TipoDetalhamentoCobrancaCondominio;
 use Nfse\Enums\TipoOperacaoRtc;
@@ -22,7 +23,11 @@ class DpsValidator
     {
         $errors = [];
         $infDps = $dps->infDps;
-        $schemaResolvido = $schema === null ? SchemaDps::Producao : SchemaDps::resolver($schema);
+        $ambiente = TipoAmbiente::Producao;
+        if ($infDps !== null && $infDps->tipoAmbiente !== null) {
+            $ambiente = $infDps->tipoAmbiente;
+        }
+        $schemaResolvido = SchemaDps::resolver($schema, $ambiente);
 
         if ($infDps === null) {
             return ValidationResult::failure(['InfDpsData is required.']);
@@ -31,10 +36,10 @@ class DpsValidator
         $this->validateVersao($dps, $errors);
         $this->validatePrestador($infDps, $errors);
         $this->validateTomador($infDps, $errors);
-        $this->validateValores($infDps, $errors);
+        $this->validateValores($infDps, $errors, $schemaResolvido);
         $this->validateServico($infDps, $errors);
         $this->validateIbscbs($infDps, $errors, $schemaResolvido);
-        if ($schemaResolvido === SchemaDps::Homologacao) {
+        if ($schemaResolvido === '20261124') {
             $this->validateSchema20261124($infDps, $errors);
         }
 
@@ -115,7 +120,7 @@ class DpsValidator
         }
     }
 
-    private function validateValores(InfDpsData $infDps, array &$errors): void
+    private function validateValores(InfDpsData $infDps, array &$errors, string $schema): void
     {
         $valores = $infDps->valores;
         if ($valores === null) {
@@ -138,7 +143,7 @@ class DpsValidator
 
         // O valor do serviço cobre desconto incondicionado, ajuste monetário da base e benefício municipal.
         $valorAjuste = 0;
-        if ($valores->ajusteBaseCalculo) {
+        if ($schema !== '20260209' && $valores->ajusteBaseCalculo) {
             $valorAjuste = $valores->ajusteBaseCalculo->valorAjusteBaseCalculoIssqn ?? 0;
         }
         $vRedBCBM = 0;
@@ -270,10 +275,20 @@ class DpsValidator
             $errors[] = 'O grupo de NFS-e referenciadas é obrigatório quando o tipo de operação for 2 ou 3.';
         }
 
+        if ($infDps->indicadorDestinatario !== null && $ibscbs->indicadorDestinatario !== null && $infDps->indicadorDestinatario !== $ibscbs->indicadorDestinatario) {
+            $errors[] = 'O indicador de destinatário informado em infDPS difere do informado no grupo IBS/CBS.';
+        }
+
         // Rule 554: o destinatário só deve ser identificado quando indDest = 1.
         // No schema 20261124 a mesma regra vale para o indDest de infDPS.
-        if ($schema !== SchemaDps::Homologacao && $ibscbs->destinatario !== null && $ibscbs->indicadorDestinatario !== IndicadorDestinatario::DestinatarioDiverso) {
-            $errors[] = 'O destinatário do serviço só deve ser identificado quando o indicador de destinatário for 1.';
+        if ($schema !== '20261124') {
+            $indicadorGravado = $ibscbs->indicadorDestinatario ?? $infDps->indicadorDestinatario;
+            if ($indicadorGravado === null) {
+                $errors[] = 'O indicador de destinatário é obrigatório no grupo IBS/CBS.';
+            }
+            if ($ibscbs->destinatario !== null && $indicadorGravado !== IndicadorDestinatario::DestinatarioDiverso) {
+                $errors[] = 'O destinatário do serviço só deve ser identificado quando o indicador de destinatário for 1.';
+            }
         }
 
         if ($ibscbs->cstVeioCaminhoAntigo()) {

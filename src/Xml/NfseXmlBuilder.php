@@ -19,9 +19,9 @@ class NfseXmlBuilder
     private $dpsBuilder;
 
     /**
-     * @param string $schema
+     * @param string|null $schema
      */
-    public function __construct($schema = SchemaDps::Producao)
+    public function __construct($schema = null)
     {
         $this->dpsBuilder = new DpsXmlBuilder($schema);
     }

@@ -2,21 +2,31 @@
 
 namespace Nfse\Tests\Unit\Xml;
 
+use DateTimeImmutable;
 use InvalidArgumentException;
 use Nfse\Enums\TipoAmbiente;
 use Nfse\Xml\SchemaDps;
 
-it('aponta producao para o schema atual e homologacao para o pacote 20261124', function () {
-    expect(SchemaDps::padrao(TipoAmbiente::Producao))->toBe(SchemaDps::Producao)
+it('escolhe o pacote pela data de lancamento do ambiente', function () {
+    expect(SchemaDps::padrao(TipoAmbiente::Homologacao, new DateTimeImmutable('2026-10-21')))->toBe('20261020')
+        ->and(SchemaDps::padrao(TipoAmbiente::Homologacao, new DateTimeImmutable('2026-11-28')))->toBe('20261124')
+        ->and(SchemaDps::padrao(TipoAmbiente::Producao, new DateTimeImmutable('2026-11-27')))->toBe('20260209')
+        ->and(SchemaDps::padrao(TipoAmbiente::Producao, new DateTimeImmutable('2026-12-07')))->toBe('20261124')
+        ->and(SchemaDps::padrao(1, new DateTimeImmutable('2026-11-27')))->toBe('20260209')
+        ->and(SchemaDps::padrao(2, new DateTimeImmutable('2026-11-28')))->toBe('20261124')
         ->and(SchemaDps::Producao)->toBe('20261020')
-        ->and(SchemaDps::padrao(TipoAmbiente::Homologacao))->toBe(SchemaDps::Homologacao)
         ->and(SchemaDps::Homologacao)->toBe('20261124');
+
+    expect(function () {
+        SchemaDps::padrao(9, new DateTimeImmutable('2026-11-27'));
+    })->toThrow(InvalidArgumentException::class, 'Ambiente não encontrado: 9');
 });
 
 it('resolve a versao informada e recusa schema desconhecido', function () {
-    expect(SchemaDps::resolver('20261020'))->toBe(SchemaDps::Producao)
-        ->and(SchemaDps::resolver('20261124', TipoAmbiente::Producao))->toBe(SchemaDps::Homologacao)
-        ->and(SchemaDps::resolver(null, TipoAmbiente::Homologacao))->toBe(SchemaDps::Homologacao);
+    expect(SchemaDps::resolver('20261020'))->toBe('20261020')
+        ->and(SchemaDps::resolver('20261124', TipoAmbiente::Producao, new DateTimeImmutable('2026-11-28')))->toBe('20261124')
+        ->and(SchemaDps::resolver('20260209'))->toBe('20260209')
+        ->and(SchemaDps::resolver(null, TipoAmbiente::Homologacao, new DateTimeImmutable('2026-10-21')))->toBe('20261020');
 
     expect(function () {
         SchemaDps::resolver('19990101');
@@ -24,10 +34,13 @@ it('resolve a versao informada e recusa schema desconhecido', function () {
 });
 
 it('aponta a pasta de cada pacote que permanece no projeto', function () {
-    expect(is_dir(SchemaDps::pasta(SchemaDps::Producao)))->toBeTrue()
-        ->and(str_ends_with(SchemaDps::pasta(SchemaDps::Producao), '/references/schemas/20261020'))->toBeTrue()
-        ->and(is_dir(SchemaDps::pasta(SchemaDps::Homologacao)))->toBeTrue()
-        ->and(str_ends_with(SchemaDps::pasta(SchemaDps::Homologacao), '/references/schemas/20261124'))->toBeTrue()
-        ->and(is_file(SchemaDps::pasta(SchemaDps::Producao).'/DPS_v1.01.xsd'))->toBeTrue()
-        ->and(is_file(SchemaDps::pasta(SchemaDps::Homologacao).'/DPS_v1.01.xsd'))->toBeTrue();
+    expect(is_dir(SchemaDps::pasta('20260209')))->toBeTrue()
+        ->and(str_ends_with(SchemaDps::pasta('20260209'), '/references/schemas/20260209'))->toBeTrue()
+        ->and(is_dir(SchemaDps::pasta('20261020')))->toBeTrue()
+        ->and(str_ends_with(SchemaDps::pasta('20261020'), '/references/schemas/20261020'))->toBeTrue()
+        ->and(is_dir(SchemaDps::pasta('20261124')))->toBeTrue()
+        ->and(str_ends_with(SchemaDps::pasta('20261124'), '/references/schemas/20261124'))->toBeTrue()
+        ->and(is_file(SchemaDps::pasta('20260209').'/DPS_v1.01.xsd'))->toBeTrue()
+        ->and(is_file(SchemaDps::pasta('20261020').'/DPS_v1.01.xsd'))->toBeTrue()
+        ->and(is_file(SchemaDps::pasta('20261124').'/DPS_v1.01.xsd'))->toBeTrue();
 });

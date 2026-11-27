@@ -24,7 +24,9 @@ class IbscbsData extends Dto
   'percentualDiferimentoCbs' => 'valores.trib.gIBSCBS.gDif.pDifCBS',
   'tipoOperacao' => 'tpOper',
   'tipoEnteGovernamental' => 'tpEnteGov',
-  'indicadorDestinatario' => 'indDest'
+        'finalidadeNfse' => 'finNFSe',
+        'documentosReembolso' => 'valores.gReeRepRes.documentos',
+        'indicadorDestinatario' => 'indDest'
 );
     /** @var array */
     public static $__castWith = array (
@@ -57,6 +59,12 @@ class IbscbsData extends Dto
     'args' => array (
       'itemType' => 'Nfse\\Dto\\Nfse\\BemMovelData'
     )
+  ),
+  'documentosReembolso' => array (
+    'caster' => 'Nfse\\Support\\DTO\\ArrayCaster',
+    'args' => array (
+      'itemType' => 'Nfse\\Dto\\Nfse\\ReembolsoDocumentoData'
+    )
   )
 );
     public static $__propertyTypes = array (
@@ -65,7 +73,9 @@ class IbscbsData extends Dto
   'tipoOperacao' => '?TipoOperacaoRtc',
   'chavesNfseReferenciadas' => '?array',
   'tipoEnteGovernamental' => '?TipoEnteGovernamental',
-  'indicadorDestinatario' => '?IndicadorDestinatario',
+        'finalidadeNfse' => '?string',
+        'documentosReembolso' => '?array',
+        'indicadorDestinatario' => '?IndicadorDestinatario',
   'destinatario' => '?TomadorData',
   'imovel' => '?ImovelData',
   'bensMoveis' => '?array',
@@ -80,6 +90,11 @@ class IbscbsData extends Dto
   'percentualDiferimentoCbs' => '?float'
 );
 
+
+    /**
+     * Indicador da finalidade da emissão de NFS-e. Pacote 20260209, dentro de IBSCBS.
+     */
+    public $finalidadeNfse = null;
 
     /**
      * Indica operação de uso ou consumo pessoal (art. 57).
@@ -127,6 +142,13 @@ class IbscbsData extends Dto
      * Operações relacionadas a bens imóveis, exceto obras.
      */
     public $imovel = null;
+
+    /**
+     * Documentos de reembolso, repasse ou ressarcimento. Pacote 20260209.
+     *
+     * @var ReembolsoDocumentoData[]|null
+     */
+    public $documentosReembolso = null;
 
     /**
      * Bens móveis objeto de locação.

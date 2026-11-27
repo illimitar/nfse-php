@@ -4,7 +4,6 @@ namespace Nfse\Tests\Unit\Validator;
 
 use Nfse\Dto\Nfse\DpsData;
 use Nfse\Validator\DpsValidator;
-use Nfse\Xml\SchemaDps;
 
 function dpsParaValidarSchema(array $infDps = []): DpsData
 {
@@ -39,12 +38,14 @@ function dpsParaValidarSchema(array $infDps = []): DpsData
     ]);
 }
 
-it('exige indDest no schema 20261124 e nao exige no schema atual', function () {
-    $dps = dpsParaValidarSchema();
+it('exige indDest quando o tpAmb da DPS e homologacao', function () {
+    $homologacao = dpsParaValidarSchema();
+    $producao = dpsParaValidarSchema(['tpAmb' => 1]);
+    $mensagem = 'O indicador de destinatário é obrigatório no schema 20261124.';
 
-    expect((new DpsValidator)->validate($dps)->errors)->toBeEmpty()
-        ->and((new DpsValidator)->validate($dps, SchemaDps::Homologacao)->errors)
-        ->toContain('O indicador de destinatário é obrigatório no schema 20261124.');
+    expect((new DpsValidator)->validate($homologacao)->errors)->toContain($mensagem)
+        ->and((new DpsValidator)->validate($homologacao, '20260209')->errors)->not->toContain($mensagem)
+        ->and((new DpsValidator)->validate($producao)->errors)->not->toContain($mensagem);
 });
 
 it('recusa destinatario quando o indicador nao e 1 no schema 20261124', function () {
@@ -83,10 +84,10 @@ it('recusa campo antigo de comercio exterior no schema 20261124', function () {
         ],
     ]);
 
-    expect((new DpsValidator)->validate($dps, SchemaDps::Homologacao)->errors)
-        ->toContain('Os campos vServMoeda, nDI e nRE não existem no schema 20261124.')
-        ->and((new DpsValidator)->validate($dps)->errors)
-        ->not->toContain('Os campos vServMoeda, nDI e nRE não existem no schema 20261124.');
+    $mensagem = 'Os campos vServMoeda, nDI e nRE não existem no schema 20261124.';
+
+    expect((new DpsValidator)->validate($dps)->errors)->toContain($mensagem)
+        ->and((new DpsValidator)->validate($dps, '20260209')->errors)->not->toContain($mensagem);
 });
 
 it('recusa condominios fora do subitem 99.05 no schema 20261124', function () {
@@ -105,10 +106,10 @@ it('recusa condominios fora do subitem 99.05 no schema 20261124', function () {
         ],
     ]);
 
-    expect((new DpsValidator)->validate($dps, SchemaDps::Homologacao)->errors)
-        ->toContain('O grupo de condomínios só é admitido para o subitem 99.05 do código de tributação nacional.')
-        ->and((new DpsValidator)->validate($dps)->errors)
-        ->not->toContain('O grupo de condomínios só é admitido para o subitem 99.05 do código de tributação nacional.');
+    $mensagem = 'O grupo de condomínios só é admitido para o subitem 99.05 do código de tributação nacional.';
+
+    expect((new DpsValidator)->validate($dps)->errors)->toContain($mensagem)
+        ->and((new DpsValidator)->validate($dps, '20260209')->errors)->not->toContain($mensagem);
 });
 
 it('recusa descricao do tipo de cobranca quando o tipo nao e 99 no schema 20261124', function () {
@@ -143,6 +144,71 @@ it('recusa descricao do tipo de cobranca quando o tipo nao e 99 no schema 202611
         ],
     ]);
 
-    expect((new DpsValidator)->validate($dps, SchemaDps::Homologacao)->errors)
+    expect((new DpsValidator)->validate($dps, '20261124')->errors)
         ->toContain('A descrição do tipo de cobrança só deve ser informada quando o tipo for 99.');
+});
+
+it('acusa indicadores de destinatario diferentes em infDPS e no grupo IBS/CBS', function () {
+    $dps = dpsParaValidarSchema([
+        'indDest' => 1,
+        'IBSCBS' => [
+            'cIndOp' => '100301',
+            'indDest' => 0,
+            'valores' => [
+                'trib' => [
+                    'CST' => '000',
+                    'cClassTrib' => '000001',
+                ],
+            ],
+        ],
+    ]);
+    $iguais = dpsParaValidarSchema([
+        'indDest' => 0,
+        'IBSCBS' => [
+            'cIndOp' => '100301',
+            'indDest' => 0,
+            'valores' => [
+                'trib' => [
+                    'CST' => '000',
+                    'cClassTrib' => '000001',
+                ],
+            ],
+        ],
+    ]);
+    $mensagem = 'O indicador de destinatário informado em infDPS difere do informado no grupo IBS/CBS.';
+
+    expect((new DpsValidator)->validate($dps, '20261020')->errors)->toContain($mensagem)
+        ->and((new DpsValidator)->validate($dps, '20261124')->errors)->toContain($mensagem)
+        ->and((new DpsValidator)->validate($iguais, '20261020')->errors)->not->toContain($mensagem);
+});
+
+it('exige indDest no grupo IBS/CBS quando os dois lugares estao vazios', function () {
+    $vazio = dpsParaValidarSchema([
+        'IBSCBS' => [
+            'cIndOp' => '100301',
+            'valores' => [
+                'trib' => [
+                    'CST' => '000',
+                    'cClassTrib' => '000001',
+                ],
+            ],
+        ],
+    ]);
+    $soNoTopo = dpsParaValidarSchema([
+        'indDest' => 0,
+        'IBSCBS' => [
+            'cIndOp' => '100301',
+            'valores' => [
+                'trib' => [
+                    'CST' => '000',
+                    'cClassTrib' => '000001',
+                ],
+            ],
+        ],
+    ]);
+    $mensagem = 'O indicador de destinatário é obrigatório no grupo IBS/CBS.';
+
+    expect((new DpsValidator)->validate($vazio, '20261020')->errors)->toContain($mensagem)
+        ->and((new DpsValidator)->validate($vazio, '20260209')->errors)->toContain($mensagem)
+        ->and((new DpsValidator)->validate($soNoTopo, '20261020')->errors)->not->toContain($mensagem);
 });

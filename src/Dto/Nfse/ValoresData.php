@@ -9,14 +9,16 @@ class ValoresData extends Dto
     public static $__mapFrom = array (
   'valorServicoPrestado' => 'vServPrest',
   'desconto' => 'vDescCondIncond',
-  'ajusteBaseCalculo' => 'vAjusteBC',
-  'tributacao' => 'trib'
+        'deducaoReducao' => 'vDedRed',
+        'ajusteBaseCalculo' => 'vAjusteBC',
+        'tributacao' => 'trib'
 );
     public static $__propertyTypes = array (
   'valorServicoPrestado' => '?ValorServicoPrestadoData',
   'desconto' => '?DescontoData',
-  'ajusteBaseCalculo' => '?AjusteBaseCalculoData',
-  'tributacao' => '?TributacaoData'
+        'deducaoReducao' => '?DeducaoReducaoData',
+        'ajusteBaseCalculo' => '?AjusteBaseCalculoData',
+        'tributacao' => '?TributacaoData'
 );
 
 
@@ -29,6 +31,11 @@ class ValoresData extends Dto
      * Descontos condicionados e incondicionados.
      */
     public $desconto = null;
+
+    /**
+     * Deduções e reduções da base de cálculo. Pacote 20260209.
+     */
+    public $deducaoReducao = null;
 
     /**
      * Ajuste da base de cálculo do ISSQN e/ou IBS/CBS.

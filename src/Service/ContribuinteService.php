@@ -35,8 +35,7 @@ class ContribuinteService
 
     /**
      * Emite uma NFS-e a partir de um DPS.
-     */
-    /**
+     *
      * @param string|null $schema
      */
     public function emitir(DpsData $dps, $schema = null): NfseData
