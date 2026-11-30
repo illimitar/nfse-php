@@ -379,6 +379,10 @@ class DpsXmlBuilder
                         $this->appendElement($nfseMun, 'nNFSeMun', $docData->numeroNfseMunicipal);
                         $this->appendElement($nfseMun, 'cVerifNFSeMun', $docData->codigoVerificacaoNfseMunicipal);
                         $doc->appendChild($nfseMun);
+                    } elseif ($docData->numeroDocumentoFiscal) {
+                        $this->appendElement($doc, 'nDocFisc', $docData->numeroDocumentoFiscal);
+                    } elseif ($docData->numeroDocumentoNaoFiscal) {
+                        $this->appendElement($doc, 'nDoc', $docData->numeroDocumentoNaoFiscal);
                     } else {
                         $this->appendElement($doc, 'chNFSe', $docData->chaveNfse);
                         $this->appendElement($doc, 'chNFe', $docData->chaveNfe);

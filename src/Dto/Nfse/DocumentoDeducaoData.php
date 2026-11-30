@@ -15,6 +15,8 @@ class DocumentoDeducaoData extends Dto
         'numeroNfNfs' => 'NFNFS.nNFS',
         'modeloNfNfs' => 'NFNFS.modNFS',
         'serieNfNfs' => 'NFNFS.serieNFS',
+        'numeroDocumentoFiscal' => 'nDocFisc',
+        'numeroDocumentoNaoFiscal' => 'nDoc',
         'tipoDeducaoReducao' => 'tpDedRed',
         'descricaoOutrasDeducoes' => 'xDescOutDed',
         'dataEmissaoDocumento' => 'dtEmiDoc',
@@ -42,6 +44,8 @@ class DocumentoDeducaoData extends Dto
         'numeroNfNfs' => '?string',
         'modeloNfNfs' => '?string',
         'serieNfNfs' => '?string',
+        'numeroDocumentoFiscal' => '?string',
+        'numeroDocumentoNaoFiscal' => '?string',
         'tipoDeducaoReducao' => '?TipoDeducaoReducao',
         'descricaoOutrasDeducoes' => '?string',
         'dataEmissaoDocumento' => '?string',
@@ -89,6 +93,16 @@ class DocumentoDeducaoData extends Dto
      * Série da NF ou NFS não eletrônica.
      */
     public $serieNfNfs = null;
+
+    /**
+     * Número do documento fiscal usado na dedução.
+     */
+    public $numeroDocumentoFiscal = null;
+
+    /**
+     * Número do documento não fiscal usado na dedução.
+     */
+    public $numeroDocumentoNaoFiscal = null;
 
     /**
      * Tipo de dedução/redução.
