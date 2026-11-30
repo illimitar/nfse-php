@@ -9,6 +9,9 @@ class DocumentoDeducaoData extends Dto
     public static $__mapFrom = array(
         'chaveNfse' => 'chNFSe',
         'chaveNfe' => 'chNFe',
+        'codigoMunicipioNfseMunicipal' => 'NFSeMun.cMunNFSeMun',
+        'numeroNfseMunicipal' => 'NFSeMun.nNFSeMun',
+        'codigoVerificacaoNfseMunicipal' => 'NFSeMun.cVerifNFSeMun',
         'tipoDeducaoReducao' => 'tpDedRed',
         'descricaoOutrasDeducoes' => 'xDescOutDed',
         'dataEmissaoDocumento' => 'dtEmiDoc',
@@ -30,6 +33,9 @@ class DocumentoDeducaoData extends Dto
     public static $__propertyTypes = array(
         'chaveNfse' => '?string',
         'chaveNfe' => '?string',
+        'codigoMunicipioNfseMunicipal' => '?string',
+        'numeroNfseMunicipal' => '?string',
+        'codigoVerificacaoNfseMunicipal' => '?string',
         'tipoDeducaoReducao' => '?TipoDeducaoReducao',
         'descricaoOutrasDeducoes' => '?string',
         'dataEmissaoDocumento' => '?string',
@@ -51,20 +57,17 @@ class DocumentoDeducaoData extends Dto
     /**
      * Código IBGE do município emissor da NFS-e municipal antiga.
      */
-    #[MapFrom('NFSeMun.cMunNFSeMun')]
-    public ?string $codigoMunicipioNfseMunicipal = null;
+    public $codigoMunicipioNfseMunicipal = null;
 
     /**
      * Número da NFS-e municipal antiga, com 15 dígitos.
      */
-    #[MapFrom('NFSeMun.nNFSeMun')]
-    public ?string $numeroNfseMunicipal = null;
+    public $numeroNfseMunicipal = null;
 
     /**
      * Código de verificação da NFS-e municipal antiga.
      */
-    #[MapFrom('NFSeMun.cVerifNFSeMun')]
-    public ?string $codigoVerificacaoNfseMunicipal = null;
+    public $codigoVerificacaoNfseMunicipal = null;
 
     /**
      * Tipo de dedução/redução.
