@@ -12,6 +12,9 @@ class DocumentoDeducaoData extends Dto
         'codigoMunicipioNfseMunicipal' => 'NFSeMun.cMunNFSeMun',
         'numeroNfseMunicipal' => 'NFSeMun.nNFSeMun',
         'codigoVerificacaoNfseMunicipal' => 'NFSeMun.cVerifNFSeMun',
+        'numeroNfNfs' => 'NFNFS.nNFS',
+        'modeloNfNfs' => 'NFNFS.modNFS',
+        'serieNfNfs' => 'NFNFS.serieNFS',
         'tipoDeducaoReducao' => 'tpDedRed',
         'descricaoOutrasDeducoes' => 'xDescOutDed',
         'dataEmissaoDocumento' => 'dtEmiDoc',
@@ -36,6 +39,9 @@ class DocumentoDeducaoData extends Dto
         'codigoMunicipioNfseMunicipal' => '?string',
         'numeroNfseMunicipal' => '?string',
         'codigoVerificacaoNfseMunicipal' => '?string',
+        'numeroNfNfs' => '?string',
+        'modeloNfNfs' => '?string',
+        'serieNfNfs' => '?string',
         'tipoDeducaoReducao' => '?TipoDeducaoReducao',
         'descricaoOutrasDeducoes' => '?string',
         'dataEmissaoDocumento' => '?string',
@@ -68,6 +74,21 @@ class DocumentoDeducaoData extends Dto
      * Código de verificação da NFS-e municipal antiga.
      */
     public $codigoVerificacaoNfseMunicipal = null;
+
+    /**
+     * Número da NF ou NFS não eletrônica, com 7 dígitos.
+     */
+    public $numeroNfNfs = null;
+
+    /**
+     * Modelo da NF ou NFS não eletrônica, com 15 dígitos.
+     */
+    public $modeloNfNfs = null;
+
+    /**
+     * Série da NF ou NFS não eletrônica.
+     */
+    public $serieNfNfs = null;
 
     /**
      * Tipo de dedução/redução.

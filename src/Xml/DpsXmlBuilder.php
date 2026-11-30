@@ -367,7 +367,13 @@ class DpsXmlBuilder
                 $documentos = $this->dom->createElement('documentos');
                 foreach ($data->deducaoReducao->documentos as $docData) {
                     $doc = $this->dom->createElement('docDedRed');
-                    if ($docData->codigoMunicipioNfseMunicipal) {
+                    if ($docData->numeroNfNfs) {
+                        $nfNfs = $this->dom->createElement('NFNFS');
+                        $this->appendElement($nfNfs, 'nNFS', $docData->numeroNfNfs);
+                        $this->appendElement($nfNfs, 'modNFS', $docData->modeloNfNfs);
+                        $this->appendElement($nfNfs, 'serieNFS', $docData->serieNfNfs);
+                        $doc->appendChild($nfNfs);
+                    } elseif ($docData->codigoMunicipioNfseMunicipal) {
                         $nfseMun = $this->dom->createElement('NFSeMun');
                         $this->appendElement($nfseMun, 'cMunNFSeMun', $docData->codigoMunicipioNfseMunicipal);
                         $this->appendElement($nfseMun, 'nNFSeMun', $docData->numeroNfseMunicipal);
