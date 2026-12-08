@@ -105,6 +105,18 @@ class DocumentoDeducaoData extends Dto
     public $numeroDocumentoNaoFiscal = null;
 
     /**
+     * Número do documento fiscal usado na dedução.
+     */
+    #[MapFrom('nDocFisc')]
+    public ?string $numeroDocumentoFiscal = null;
+
+    /**
+     * Número do documento não fiscal usado na dedução.
+     */
+    #[MapFrom('nDoc')]
+    public ?string $numeroDocumentoNaoFiscal = null;
+
+    /**
      * Tipo de dedução/redução.
      */
     public $tipoDeducaoReducao = null;

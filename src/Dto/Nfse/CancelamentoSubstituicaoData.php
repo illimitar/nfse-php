@@ -11,22 +11,24 @@ use Spatie\DataTransferObject\Attributes\MapFrom;
  */
 class CancelamentoSubstituicaoData extends Dto
 {
-    public static $__mapFrom = array (
-  'descricao' => 'xDesc',
-  'codigoMotivo' => 'cMotivo',
-  'descricaoMotivo' => 'xMotivo',
-  'chaveNfseSubstituta' => 'chSubstituta'
-);
-    public static $__propertyTypes = array (
-  'descricao' => '?string',
-  'codigoMotivo' => '?string',
-  'descricaoMotivo' => '?string',
-  'chaveNfseSubstituta' => '?string'
-);
+    /** Literal exato do enum xDesc em TE105102 (tiposEventos_v1.01.xsd). */
+    public const DESCRICAO_XML = 'Cancelamento de NFS-e por Substituição';
 
+    public static $__mapFrom = array(
+        'descricao' => 'xDesc',
+        'codigoMotivo' => 'cMotivo',
+        'descricaoMotivo' => 'xMotivo',
+        'chaveNfseSubstituta' => 'chSubstituta',
+    );
+    public static $__propertyTypes = array(
+        'descricao' => '?string',
+        'codigoMotivo' => '?string',
+        'descricaoMotivo' => '?string',
+        'chaveNfseSubstituta' => '?string',
+    );
 
     /**
-     * Descrição do Evento: "Cancelamento de NFS-e por Substituicao"
+     * Descrição do Evento (xDesc): Cancelamento de NFS-e por Substituição
      */
     public $descricao = null;
 
